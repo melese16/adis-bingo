@@ -8,11 +8,6 @@
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net"></script>
-  <script>
-    const SUPABASE_URL = "https://supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkaXZzbmJ6cHp4Z2pyY3N6YmRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4MTgwNDIsImV4cCI6MjExNDM5NDA0Mn0.MvNSmYYfTpavTQ3Dd3IJ7ayeKdJB0zUs9pCLpcOhV3U";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  </script>
   <style>
     @import url('https://googleapis.com');
     body {
@@ -100,6 +95,7 @@
         <button onclick="openAdminPrompt()" class="p-2 bg-purple-800 rounded-lg text-sm" title="Admin">⚙️</button>
       </div>
     </div>
+    <!-- Scrolling Marquee -->
     <div class="mt-2 bg-purple-900/80 rounded px-2 py-1 overflow-hidden border border-purple-700/50">
       <div id="marqueeText" class="animate-marquee text-xs text-amber-300 font-medium" style="animation-duration: 18s;">
         እንኳን ወደ አዲስ ቢንጎ በደህና መጡ! ጓደኛዎን ሲጋብዙ 5 ብር ቦነስ ያግኙ!
@@ -168,3 +164,8 @@
 
     <!-- CARTELA SELECTION SCREEN (1-500) -->
     <section id="tab-cartela" class="hidden space-y-3">
+      <div class="flex items-center justify-between bg-purple-900 p-3 rounded-xl border border-purple-700">
+        <div>
+          <h2 class="font-bold text-sm text-amber-300">ካርቴላ ይምረጡ (1 - 500)</h2>
+          <p class="text-[11px] text-purple-200">መደብ: <span id="selStakeDisplay" class="font-bold text-white">10 ብር</span> | ከፍተኛ: <span id="maxCartelaDisplay">2</span> ካርቴላ</p>
+        </div>
