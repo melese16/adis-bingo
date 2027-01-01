@@ -7,6 +7,7 @@
   <script src="https://telegram.org"></script>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     @import url('https://googleapis.com');
     body {
@@ -77,7 +78,8 @@
           <h1 id="headerAppName" class="font-black text-base text-white leading-tight">Addis Bingo</h1>
           <div class="flex items-center gap-1">
             <span id="headerVipBadge" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-semibold">ነሐስ</span>
-            <span id="headerTgUser" class="text-[10px] text-purple-300 truncate max-w-[90px]">ተጫዋች</span>
+            <span id="headerTgUser" class="text-[10px] text-purple-300 truncate max-w-[85px]">ተጫዋች</span>
+            <span id="liveSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block" title="Live Connected"></span>
           </div>
         </div>
       </div>
@@ -166,8 +168,3 @@
       <div class="flex items-center justify-between bg-purple-900 p-3 rounded-xl border border-purple-700">
         <div>
           <h2 class="font-bold text-sm text-amber-300">ካርቴላ ይምረጡ (1 - 500)</h2>
-          <p class="text-[11px] text-purple-200">መደብ: <span id="selStakeDisplay" class="font-bold text-white">10 ብር</span> | ከፍተኛ: <span id="maxCartelaDisplay">2</span> ካርቴላ</p>
-        </div>
-        <button onclick="showSection('play')" class="px-3 py-1.5 bg-purple-800 rounded-lg text-xs">ተመለስ</button>
-      </div>
-
