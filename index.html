@@ -1,145 +1,219 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Addis Bingo</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://tailwindcss.com"></script>
-  <style>
-    body { font-family: sans-serif; background: #2e1065; color: #fff; user-select: none; margin: 0; }
-    .ball { background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Addis Bingo</title>
+<script src="https://telegram.org"></script>
+<script src="https://tailwindcss.com"></script>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-16">
+<body class="bg-purple-950 text-white min-h-screen flex flex-col justify-between pb-16 select-none">
 
-  <!-- Winner Modal -->
-  <div id="winMod" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
-    <div class="bg-purple-900 border-2 border-amber-400 rounded-2xl max-w-xs w-full p-5 text-center space-y-2">
-      <div class="text-4xl">🏆</div>
-      <h2 class="text-xl font-black text-amber-400">ቢንጎ! (BINGO!)</h2>
-      <div class="bg-purple-950 p-3 rounded-xl text-left text-xs space-y-1.5">
-        <div class="flex justify-between"><span>አሸናፊ፡</span><b id="wName"></b></div>
-        <div class="flex justify-between"><span>ካርቴላ፡</span><b id="wCard" class="text-amber-300"></b></div>
-        <div class="flex justify-between"><span>ደራሽ ብር፡</span><b id="wPrize" class="text-emerald-400"></b></div>
-        <div class="flex justify-between"><span>ቦነስ፡</span><b id="wBon" class="text-pink-400"></b></div>
-      </div>
-      <button onclick="closeWin()" class="w-full py-2.5 bg-amber-500 text-purple-950 font-black rounded-xl text-sm">ተመለስ</button>
-    </div>
+<header class="bg-purple-900 p-3 flex justify-between items-center border-b border-purple-700">
+  <div>
+    <h1 class="font-bold text-base text-amber-400">🎱 Addis Bingo</h1>
+    <p id="uName" class="text-xs text-purple-200">ተጫዋች</p>
   </div>
-
-  <!-- Header -->
-  <header class="bg-purple-950 border-b border-purple-800 px-3 py-2 flex items-center justify-between sticky top-0 z-30">
-    <div>
-      <h1 id="appTitle" class="font-black text-sm">Addis Bingo</h1>
-      <span id="tgUser" class="text-[10px] text-amber-300">ተጫዋች</span>
+  <div class="flex gap-2 items-center text-xs">
+    <div class="bg-purple-950 px-2.5 py-1 rounded-lg border border-purple-700">
+      ሂሳብ: <b id="uBal" class="text-emerald-400">10.00 ብር</b>
     </div>
-    <div class="flex items-center gap-1.5 text-xs">
-      <div class="bg-purple-900 px-2 py-1 rounded-lg">
-        <span class="text-[9px] text-purple-300 block">ዋና ሂሳብ</span>
-        <b id="balMain" class="text-emerald-400">10.00 ብር</b>
+    <button onclick="openAdmin()" class="bg-purple-800 p-2 rounded-lg">⚙️</button>
+  </div>
+</header>
+
+<main class="p-3 max-w-md mx-auto w-full flex-1 space-y-4">
+  <!-- 1. ዋና ገጽ (LOBBY) -->
+  <section id="sec-home" class="space-y-4">
+    <div class="bg-purple-900/70 p-4 rounded-2xl border border-purple-700 space-y-3">
+      <h2 class="font-bold text-amber-300 text-sm">የመጫወቻ መደብ ይምረጡ</h2>
+      <div class="grid grid-cols-2 gap-2.5 text-sm font-bold text-purple-950">
+        <button onclick="pickStake(10)" class="bg-amber-400 py-3 rounded-xl">Play 10 ብር</button>
+        <button onclick="pickStake(20)" class="bg-amber-400 py-3 rounded-xl">Play 20 ብር</button>
+        <button onclick="pickStake(50)" class="bg-amber-400 py-3 rounded-xl">Play 50 ብር</button>
+        <button onclick="pickStake(100)" class="bg-amber-400 py-3 rounded-xl">Play 100 ብር</button>
       </div>
-      <div class="bg-purple-900 px-2 py-1 rounded-lg">
-        <span class="text-[9px] text-purple-300 block">ቦነስ/ኮይን</span>
-        <b class="text-amber-300"><span id="balBon">0</span> | <span id="balCoin">0</span>🪙</b>
-      </div>
-      <button onclick="toggleSnd()" id="sndBtn" class="p-1.5 bg-purple-800 rounded-lg">🔊</button>
-      <button onclick="openAdm()" class="p-1.5 bg-purple-800 rounded-lg">⚙️</button>
+      <button onclick="pickStake(0)" class="w-full py-2.5 bg-purple-800 text-amber-200 rounded-xl text-xs font-bold border border-purple-600">
+        🎮 ነፃ የሙከራ ጨዋታ (Demo)
+      </button>
     </div>
-  </header>
+  </section>
 
-  <main class="flex-1 p-3 max-w-md mx-auto w-full space-y-3">
-    <!-- LOBBY -->
-    <section id="v-play" class="space-y-3">
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <button onclick="dailyGift()" class="bg-emerald-600 p-2.5 rounded-xl font-bold text-left">🎁 የዕለት ስጦታ (ነፃ ኮይን)</button>
-        <button onclick="openCartelas(10,false)" class="bg-indigo-600 p-2.5 rounded-xl font-bold text-left">🔐 የግል ክፍል (Private)</button>
-      </div>
-      <div class="bg-purple-900/80 border border-purple-700 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex justify-between items-center">
-          <h2 class="font-bold text-sm text-amber-300">🎱 የቢንጎ መደብ ይምረጡ</h2>
-          <button onclick="nav('guide')" class="text-xs bg-purple-800 px-2 py-1 rounded">📖 መመሪያ</button>
-        </div>
-        <div id="stakesBox" class="grid grid-cols-2 gap-2"></div>
-        <button onclick="openCartelas(0,true)" class="w-full py-2.5 bg-purple-800 border border-purple-600 rounded-xl text-xs font-bold text-amber-200">🎮 ነፃ የሙከራ ጨዋታ (Demo)</button>
-      </div>
-      <div class="bg-gradient-to-r from-pink-700 to-indigo-800 rounded-2xl p-3.5 flex items-center justify-between">
-        <div>
-          <h3 class="font-black text-base">🎡 የስፒን ጨዋታ</h3>
-          <p class="text-[11px] text-purple-200">በ <span id="spCostLbl">10</span> ብር እስከ 20 ብር እና 20 ኮይን ያሸንፉ!</p>
-        </div>
-        <button onclick="nav('spin')" class="px-4 py-2.5 bg-amber-400 text-purple-950 font-black rounded-xl text-xs">አሁን ዙር</button>
-      </div>
-    </section>
+  <!-- 2. ካርቴላ መምረጫ (1-100) -->
+  <section id="sec-cards" class="hidden space-y-3">
+    <div class="flex justify-between items-center bg-purple-900 p-3 rounded-xl text-xs">
+      <span>ካርቴላ ይምረጡ (<b id="selInfo">0</b>)</span>
+      <button onclick="show('home')" class="bg-purple-800 px-3 py-1 rounded">ተመለስ</button>
+    </div>
+    <button id="startBtn" onclick="startGame()" disabled class="w-full py-3 bg-emerald-500 disabled:bg-gray-600 text-purple-950 font-black rounded-xl text-sm">
+      ጨዋታ ጀምር ➔
+    </button>
+    <div id="cardsGrid" class="grid grid-cols-5 gap-1.5 max-h-80 overflow-y-auto bg-purple-900/50 p-2 rounded-xl text-center text-xs"></div>
+  </section>
 
-    <!-- CARTELA 1-500 -->
-    <section id="v-cartela" class="hidden space-y-2.5">
-      <div class="flex justify-between items-center bg-purple-900 p-2.5 rounded-xl text-xs">
-        <span>ካርቴላ ይምረጡ (1-500) | ከፍተኛ: <b id="maxCLbl">2</b></span>
-        <button onclick="nav('play')" class="px-2.5 py-1 bg-purple-800 rounded">ተመለስ</button>
+  <!-- 3. የጨዋታ ገጽ (PLAYING) -->
+  <section id="sec-play" class="hidden space-y-3">
+    <div class="flex justify-between items-center bg-purple-900 p-3 rounded-xl">
+      <div>
+        <span class="text-xs text-purple-300 block">የተጠራ ቁጥር</span>
+        <b id="curBall" class="text-2xl text-amber-400">--</b>
       </div>
-      <div class="flex justify-between items-center bg-purple-950 p-2.5 rounded-xl border border-amber-500/40 text-xs">
-        <span id="selListLbl" class="text-amber-300 font-bold">የተመረጠ: 0</span>
-        <button onclick="beginGame()" id="goBtn" disabled class="px-4 py-1.5 bg-emerald-500 disabled:bg-gray-600 text-purple-950 font-black rounded-lg">ጨዋታ ጀምር ➔</button>
+      <div class="text-right text-xs">
+        <div>ጥሪ: <b id="callCnt">0/75</b></div>
+        <div>ካርቴላ: <b id="myCardId" class="text-amber-300">#0</b></div>
       </div>
-      <div id="cGrid" class="grid grid-cols-5 gap-1.5 max-h-[58vh] overflow-y-auto bg-purple-950 p-2 rounded-xl text-center text-xs"></div>
-    </section>
+    </div>
+    <div class="bg-white text-purple-950 p-2.5 rounded-2xl border-2 border-amber-400">
+      <div class="grid grid-cols-5 text-center font-black text-xs mb-1.5 text-white">
+        <span class="bg-blue-600 mx-0.5 rounded py-0.5">B</span>
+        <span class="bg-red-600 mx-0.5 rounded py-0.5">I</span>
+        <span class="bg-emerald-600 mx-0.5 rounded py-0.5">N</span>
+        <span class="bg-amber-500 mx-0.5 rounded py-0.5">G</span>
+        <span class="bg-purple-600 mx-0.5 rounded py-0.5">O</span>
+      </div>
+      <div id="board5x5" class="grid grid-cols-5 gap-1.5 text-center font-bold text-sm"></div>
+    </div>
+    <button onclick="checkWin()" class="w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 font-black text-lg rounded-xl shadow-lg">
+      🎉 BINGO!
+    </button>
+    <button onclick="stopGame()" class="w-full py-2 bg-red-600/80 rounded-xl text-xs font-bold">ከጨዋታ ውጣ</button>
+  </section>
 
-    <!-- LIVE GAME -->
-    <section id="v-game" class="hidden space-y-2">
-      <div class="grid grid-cols-5 gap-1 text-center text-[10px] bg-white text-purple-950 p-1.5 rounded-xl font-black">
-        <div><span class="block text-[8px] text-gray-500">ID</span><span id="gId">#101</span></div>
-        <div><span class="block text-[8px] text-gray-500">ደራሽ</span><span id="gPot" class="text-emerald-700">40 ብር</span></div>
-        <div><span class="block text-[8px] text-gray-500">ተጫዋች</span><span id="gPly">5</span></div>
-        <div><span class="block text-[8px] text-gray-500">መደብ</span><span id="gStk">10</span></div>
-        <div><span class="block text-[8px] text-gray-500">ጥሪ</span><span id="gCnt" class="text-orange-600">0/75</span></div>
-      </div>
-      <div id="cardTabs" class="hidden flex gap-2 justify-center"></div>
-      <div class="grid grid-cols-12 gap-2">
-        <div class="col-span-5 bg-purple-950 p-1.5 rounded-xl border border-purple-700">
-          <div class="grid grid-cols-5 text-center font-black text-[9px] text-amber-400 mb-1"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-          <div id="m75" class="grid grid-cols-5 gap-0.5 text-center text-[8px]"></div>
-        </div>
-        <div class="col-span-7 space-y-2">
-          <div class="bg-purple-900 p-2 rounded-xl flex items-center justify-between">
-            <div><span class="text-[9px] text-purple-300 block">ሰዓት</span><b id="gTime" class="text-base text-amber-300">20s</b></div>
-            <div id="gBall" class="w-11 h-11 rounded-full ball flex items-center justify-center font-black text-xs border-2 border-white">--</div>
-          </div>
-          <div class="bg-white text-purple-950 rounded-xl p-2 border-2 border-amber-400">
-            <div class="grid grid-cols-5 text-center font-black text-[10px] mb-1">
-              <span class="bg-blue-600 text-white rounded mx-0.5">B</span><span class="bg-red-600 text-white rounded mx-0.5">I</span>
-              <span class="bg-emerald-600 text-white rounded mx-0.5">N</span><span class="bg-amber-500 text-white rounded mx-0.5">G</span>
-              <span class="bg-purple-600 text-white rounded mx-0.5">O</span>
-            </div>
-            <div id="p5x5" class="grid grid-cols-5 gap-1 text-center font-bold text-xs"></div>
-            <div class="mt-1 text-center text-[10px] font-bold bg-purple-100 rounded py-0.5">Board: <span id="bNum" class="text-orange-600">#0</span></div>
-          </div>
-        </div>
-      </div>
-      <button onclick="verifyBingo()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 font-black text-base rounded-xl shadow-lg">🎉 BINGO!</button>
-      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-        <button onclick="drawCard()" class="py-2 bg-blue-600 rounded-xl">🔄 Refresh</button>
-        <button onclick="quitGame()" class="py-2 bg-red-600 rounded-xl">🚪 Leave</button>
-      </div>
-    </section>
+  <!-- 4. ዋሌት (WALLET) -->
+  <section id="sec-wallet" class="hidden space-y-3 text-xs">
+    <div class="bg-purple-900 p-4 rounded-2xl border border-purple-700 space-y-2">
+      <h3 class="font-bold text-emerald-400 text-sm">➕ ብር መሙያ (Telebirr: <span id="tbNum">0918250848</span>)</h3>
+      <input id="depAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50)" class="w-full p-2.5 rounded-xl bg-purple-950 border border-purple-700">
+      <button onclick="deposit()" class="w-full py-2.5 bg-emerald-500 text-purple-950 font-black rounded-xl">ሂሳብ ሙላ</button>
+    </div>
+    <div class="bg-purple-900 p-4 rounded-2xl border border-purple-700 space-y-2">
+      <h3 class="font-bold text-amber-400 text-sm">➖ ብር ማውጫ</h3>
+      <input id="withAmt" type="number" placeholder="የብር መጠን (ቢያንስ 10)" class="w-full p-2.5 rounded-xl bg-purple-950 border border-purple-700">
+      <button onclick="withdraw()" class="w-full py-2.5 bg-amber-500 text-purple-950 font-black rounded-xl">ወጪ አድርግ</button>
+    </div>
+  </section>
+</main>
 
-    <!-- SPIN -->
-    <section id="v-spin" class="hidden bg-purple-900/80 border border-purple-700 rounded-2xl p-4 text-center space-y-3">
-      <div class="flex justify-between items-center"><h2 class="font-black text-amber-300">🎡 የስፒን ጨዋታ</h2><button onclick="nav('play')" class="text-xs bg-purple-800 px-2.5 py-1 rounded">ተመለስ</button></div>
-      <div id="wheelBox" class="w-48 h-48 mx-auto rounded-full border-4 border-amber-400 bg-purple-950 flex items-center justify-center font-black text-lg text-amber-300 transition-transform duration-1000">🎡 SPIN</div>
-      <button onclick="doSpin()" class="w-full py-3 bg-amber-400 text-purple-950 font-black rounded-xl text-sm">መንኮራኩሩን አዙር (<span id="spBtnC">10</span> ብር)</button>
-      <div id="spMsg" class="text-xs font-bold text-emerald-300 min-h-[20px]"></div>
-    </section>
+<nav class="fixed bottom-0 inset-x-0 bg-purple-900 border-t border-purple-700 grid grid-cols-2 py-2.5 text-center text-xs font-bold">
+  <button onclick="show('home')" class="text-amber-400">🎱 ጨዋታ</button>
+  <button onclick="show('wallet')" class="text-purple-200">💳 ዋሌት</button>
+</nav>
 
-    <!-- WALLET -->
-    <section id="v-wallet" class="hidden space-y-3 text-xs">
-      <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 flex justify-between items-center">
-        <div><span class="text-purple-300 block">1 ኮይን = <b id="cRateLbl">50</b> ብር</span><b class="text-amber-300">ኮይን ወደ ብር ቀይር</b></div>
-        <button onclick="swapCoins()" class="px-3 py-2 bg-amber-500 text-purple-950 font-black rounded-xl">🔄 ቀይር</button>
-      </div>
-      <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 space-y-2">
-        <h3 class="font-bold text-emerald-400">➕ ብር መሙያ (Telebirr: <span id="tbNumLbl">0918250848</span>)</h3>
-        <input id="inDepAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50 ብር)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700 text-white">
-        <input id="inDepRef" type="text" placeholder="Transaction ID ያስገቡ" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700 text-white">
-        <button onclick="addDeposit()" class="w-full py-2 bg-emerald-500 text-purple-950 font-black rounded-xl">✅ ሂሳብ ሙላ</button>
-      </div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.expand(); tg.ready(); }
+
+let bal = Number(localStorage.getItem('b_bal')) || 10;
+let tb = localStorage.getItem('b_tb') || '0918250848';
+let stake = 0, pickedCard = 0, board = [], called = [], timer = null;
+
+function updateUI() {
+  localStorage.setItem('b_bal', bal);
+  localStorage.setItem('b_tb', tb);
+  document.getElementById('uBal').innerText = bal.toFixed(2) + ' ብር';
+  document.getElementById('tbNum').innerText = tb;
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    document.getElementById('uName').innerText = tg.initDataUnsafe.user.first_name;
+  }
+}
+
+function show(id) {
+  ['home', 'cards', 'play', 'wallet'].forEach(s => document.getElementById('sec-' + s).classList.add('hidden'));
+  document.getElementById('sec-' + id).classList.remove('hidden');
+}
+
+function pickStake(amt) {
+  if (amt > 0 && bal < amt) return alert('በቂ ሂሳብ የለዎትም! እባክዎ ዋሌት ይሙሉ።');
+  stake = amt;
+  pickedCard = 0;
+  document.getElementById('selInfo').innerText = 'አልተመረጠም';
+  document.getElementById('startBtn').disabled = true;
+  let html = '';
+  for (let i = 1; i <= 100; i++) {
+    html += '<button id="cbtn-' + i + '" onclick="selectCard(' + i + ')" class="py-2 rounded bg-purple-800 font-bold">' + i + '</button>';
+  }
+  document.getElementById('cardsGrid').innerHTML = html;
+  show('cards');
+}
+
+function selectCard(num) {
+  if (pickedCard > 0) document.getElementById('cbtn-' + pickedCard).className = 'py-2 rounded bg-purple-800 font-bold';
+  pickedCard = num;
+  document.getElementById('cbtn-' + num).className = 'py-2 rounded bg-amber-400 text-purple-950 font-black';
+  document.getElementById('selInfo').innerText = 'ካርቴላ #' + num;
+  document.getElementById('startBtn').disabled = false;
+}
+
+function startGame() {
+  if (stake > 0) bal -= stake;
+  updateUI();
+  called = [];
+  board = [];
+  let ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+  let cols = ranges.map(r => {
+    let arr = [];
+    for (let i = r[0]; i <= r[1]; i++) arr.push(i);
+    return arr.sort(() => Math.random() - 0.5).slice(0, 5);
+  });
+  for (let r = 0; r < 5; r++) {
+    let row = [];
+    for (let c = 0; c < 5; c++) {
+      row.push({ n: (r === 2 && c === 2) ? 'FREE' : cols[c][r], m: (r === 2 && c === 2) });
+    }
+    board.push(row);
+  }
+  document.getElementById('myCardId').innerText = '#' + pickedCard;
+  document.getElementById('curBall').innerText = '--';
+  document.getElementById('callCnt').innerText = '0/75';
+  renderBoard();
+  show('play');
+  clearInterval(timer);
+  timer = setInterval(callNumber, 3000);
+}
+
+function callNumber() {
+  if (called.length >= 75) return clearInterval(timer);
+  let n;
+  do { n = Math.floor(Math.random() * 75) + 1; } while (called.includes(n));
+  called.push(n);
+  let L = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
+  document.getElementById('curBall').innerText = L + '-' + n;
+  document.getElementById('callCnt').innerText = called.length + '/75';
+}
+
+function renderBoard() {
+  let html = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      let cell = board[r][c];
+      let cls = cell.n === 'FREE' ? 'bg-emerald-600 text-white' : (cell.m ? 'bg-amber-400 text-purple-950' : 'bg-purple-100');
+      html += '<div onclick="tapCell(' + r + ',' + c + ')" class="py-2.5 rounded-lg border border-purple-300 cursor-pointer ' + cls + '">' + (cell.n === 'FREE' ? '★' : cell.n) + '</div>';
+    }
+  }
+  document.getElementById('board5x5').innerHTML = html;
+}
+
+function tapCell(r, c) {
+  let cell = board[r][c];
+  if (cell.n === 'FREE') return;
+  if (!called.includes(cell.n)) return alert('ቁጥር ' + cell.n + ' ገና አልተጠራም!');
+  cell.m = !cell.m;
+  renderBoard();
+}
+
+function checkWin() {
+  let rowWin = board.some(r => r.every(c => c.m));
+  let colWin = [0,1,2,3,4].some(c => board.every(r => r[c].m));
+  let diag1 = [0,1,2,3,4].every(i => board[i][i].m);
+  let diag2 = [0,1,2,3,4].every(i => board[i][4 - i].m);
+  if (!rowWin && !colWin && !diag1 && !diag2) return alert('ገና አልሞሉም! የተጠሩትን ቁጥሮች ይንኩ።');
+  clearInterval(timer);
+  let winAmt = stake * 4;
+  bal += winAmt;
+  updateUI();
+  alert('🎉 እንኳን ደስ ያለዎት! BINGO አሸንፈዋል! ' + winAmt + ' ብር አግኝተዋል።');
+  show('home');
+}
+
+function stopGame() { clearInterval(timer); show('home'); }
+function deposit() { let a = Number(document.getElementById('depAmt').value); if (a < 50) return alert('ቢያንስ 50 ብር ያስገቡ'); bal += a; updateUI(); alert('ሂሳብ ተሞልቷል!'); }
