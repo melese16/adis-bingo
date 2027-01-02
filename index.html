@@ -7,7 +7,7 @@
   <script src="https://telegram.org"></script>
   <script src="https://tailwindcss.com"></script>
   <style>
-    body { font-family: sans-serif; background: #2e1065; color: #fff; user-select: none; }
+    body { font-family: sans-serif; background-color: #2e1065; color: #ffffff; user-select: none; margin: 0; }
     .ball { background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c); }
   </style>
 </head>
@@ -29,9 +29,9 @@
   </div>
 
   <!-- Header -->
-  <header class="bg-purple-950 border-b border-purple-800 px-3 py-2 flex items-center justify-between sticky top-0 z-30">
+  <header class="bg-purple-950 border-b border-purple-800 px-3 py-2.5 flex items-center justify-between sticky top-0 z-30">
     <div>
-      <h1 id="appTitle" class="font-black text-sm">Addis Bingo</h1>
+      <h1 id="appTitle" class="font-black text-sm text-white">Addis Bingo</h1>
       <span id="tgUser" class="text-[10px] text-amber-300">ተጫዋች</span>
     </div>
     <div class="flex items-center gap-1.5 text-xs">
@@ -61,7 +61,7 @@
           <button onclick="nav('guide')" class="text-xs bg-purple-800 px-2 py-1 rounded">📖 መመሪያ</button>
         </div>
         <div id="stakesBox" class="grid grid-cols-2 gap-2"></div>
-        <button onclick="openCartelas(0,true)" class="w-full py-2 bg-purple-800 border border-purple-600 rounded-xl text-xs font-bold text-amber-200">🎮 ነፃ የሙከራ ጨዋታ (Demo)</button>
+        <button onclick="openCartelas(0,true)" class="w-full py-2.5 bg-purple-800 border border-purple-600 rounded-xl text-xs font-bold text-amber-200">🎮 ነፃ የሙከራ ጨዋታ (Play Demo)</button>
       </div>
       <div class="bg-gradient-to-r from-pink-700 to-indigo-800 rounded-2xl p-3.5 flex items-center justify-between">
         <div>
@@ -141,7 +141,6 @@
       </div>
       <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 space-y-2">
         <h3 class="font-bold text-emerald-400">➕ ብር መሙያ (Telebirr: <span id="tbNumLbl">0918250848</span>)</h3>
-        <input id="inDepAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50 ብር)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
-        <input id="inDepRef" type="text" placeholder="Transaction ID ያስገቡ" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
+        <input id="inDepAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50 ብር)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700 text-white">
+        <input id="inDepRef" type="text" placeholder="Transaction ID ያስገቡ" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700 text-white">
         <button onclick="addDeposit()" class="w-full py-2 bg-emerald-500 text-purple-950 font-black rounded-xl">✅ ሂሳብ ሙላ</button>
-      </div>
