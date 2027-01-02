@@ -23,7 +23,6 @@
 </header>
 
 <main class="p-3 max-w-md mx-auto w-full flex-1 space-y-4">
-  <!-- 1. ዋና ገጽ (LOBBY) -->
   <section id="sec-home" class="space-y-4">
     <div class="bg-purple-900/70 p-4 rounded-2xl border border-purple-700 space-y-3">
       <h2 class="font-bold text-amber-300 text-sm">የመጫወቻ መደብ ይምረጡ</h2>
@@ -39,7 +38,6 @@
     </div>
   </section>
 
-  <!-- 2. ካርቴላ መምረጫ (1-100) -->
   <section id="sec-cards" class="hidden space-y-3">
     <div class="flex justify-between items-center bg-purple-900 p-3 rounded-xl text-xs">
       <span>ካርቴላ ይምረጡ (<b id="selInfo">0</b>)</span>
@@ -51,7 +49,6 @@
     <div id="cardsGrid" class="grid grid-cols-5 gap-1.5 max-h-80 overflow-y-auto bg-purple-900/50 p-2 rounded-xl text-center text-xs"></div>
   </section>
 
-  <!-- 3. የጨዋታ ገጽ (PLAYING) -->
   <section id="sec-play" class="hidden space-y-3">
     <div class="flex justify-between items-center bg-purple-900 p-3 rounded-xl">
       <div>
@@ -79,7 +76,6 @@
     <button onclick="stopGame()" class="w-full py-2 bg-red-600/80 rounded-xl text-xs font-bold">ከጨዋታ ውጣ</button>
   </section>
 
-  <!-- 4. ዋሌት (WALLET) -->
   <section id="sec-wallet" class="hidden space-y-3 text-xs">
     <div class="bg-purple-900 p-4 rounded-2xl border border-purple-700 space-y-2">
       <h3 class="font-bold text-emerald-400 text-sm">➕ ብር መሙያ (Telebirr: <span id="tbNum">0918250848</span>)</h3>
@@ -217,3 +213,4 @@ function checkWin() {
 
 function stopGame() { clearInterval(timer); show('home'); }
 function deposit() { let a = Number(document.getElementById('depAmt').value); if (a < 50) return alert('ቢያንስ 50 ብር ያስገቡ'); bal += a; updateUI(); alert('ሂሳብ ተሞልቷል!'); }
+function withdraw() { let a = Number(document.getElementById('withAmt').value); if (a < 10 || a > bal) return alert('ትክክለኛ መጠን ያስገቡ'); bal -= a; updateUI(); alert('ወጪ ተልኳል!'); }
