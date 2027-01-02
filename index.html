@@ -1,129 +1,147 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Addis Bingo</title>
-<script src="https://telegram.org"></script>
-<script src="https://tailwindcss.com"></script>
-<style>body{font-family:sans-serif;background:#2e1065;color:#fff;user-select:none}.ball{background:radial-gradient(circle at 30% 30%,#fb923c,#ea580c)}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Addis Bingo</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { font-family: sans-serif; background: #2e1065; color: #fff; user-select: none; }
+    .ball { background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c); }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-14">
+<body class="min-h-screen flex flex-col justify-between pb-16">
 
-<!-- Winner Modal -->
-<div id="winMod" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
-  <div class="bg-purple-900 border-2 border-amber-400 rounded-2xl max-w-xs w-full p-5 text-center space-y-2">
-    <div class="text-4xl">🏆</div><h2 class="text-xl font-black text-amber-400">ቢንጎ! (BINGO!)</h2>
-    <div class="bg-purple-950 p-3 rounded-xl text-left text-xs space-y-1.5">
-      <div class="flex justify-between"><span>አሸናፊ፡</span><b id="wName"></b></div>
-      <div class="flex justify-between"><span>ካርቴላ፡</span><b id="wCard" class="text-amber-300"></b></div>
-      <div class="flex justify-between"><span>ደራሽ ብር፡</span><b id="wPrize" class="text-emerald-400"></b></div>
-      <div class="flex justify-between"><span>ቦነስ፡</span><b id="wBon" class="text-pink-400"></b></div>
-    </div>
-    <button onclick="closeWin()" class="w-full py-2.5 bg-amber-500 text-purple-950 font-black rounded-xl text-sm">ተመለስ</button>
-  </div>
-</div>
-
-<!-- Header -->
-<header class="bg-purple-950 border-b border-purple-800 px-3 py-2 flex items-center justify-between sticky top-0 z-30">
-  <div><h1 id="appTitle" class="font-black text-sm">Addis Bingo</h1><span id="tgUser" class="text-[10px] text-amber-300">ተጫዋች</span></div>
-  <div class="flex items-center gap-1.5 text-xs">
-    <div class="bg-purple-900 px-2 py-1 rounded-lg"><span class="text-[9px] text-purple-300 block">ዋና ሂሳብ</span><b id="balMain" class="text-emerald-400">10.00 ብር</b></div>
-    <div class="bg-purple-900 px-2 py-1 rounded-lg"><span class="text-[9px] text-purple-300 block">ቦነስ/ኮይን</span><b class="text-amber-300"><span id="balBon">0</span> | <span id="balCoin">0</span>🪙</b></div>
-    <button onclick="toggleSnd()" id="sndBtn" class="p-1.5 bg-purple-800 rounded-lg">🔊</button>
-    <button onclick="openAdm()" class="p-1.5 bg-purple-800 rounded-lg">⚙️</button>
-  </div>
-</header>
-
-<main class="flex-1 p-3 max-w-md mx-auto w-full space-y-3">
-  <!-- LOBBY -->
-  <section id="v-play" class="space-y-3">
-    <div class="grid grid-cols-2 gap-2 text-xs">
-      <button onclick="dailyGift()" class="bg-emerald-600 p-2.5 rounded-xl font-bold text-left">🎁 የዕለት ስጦታ (ነፃ ኮይን)</button>
-      <button onclick="openCartelas(10,false)" class="bg-indigo-600 p-2.5 rounded-xl font-bold text-left">🔐 የግል ክፍል (Private)</button>
-    </div>
-    <div class="bg-purple-900/80 border border-purple-700 rounded-2xl p-3.5 space-y-2.5">
-      <div class="flex justify-between items-center"><h2 class="font-bold text-sm text-amber-300">🎱 የቢንጎ መደብ ይምረጡ</h2><button onclick="nav('guide')" class="text-xs bg-purple-800 px-2 py-1 rounded">📖 መመሪያ</button></div>
-      <div id="stakesBox" class="grid grid-cols-2 gap-2"></div>
-      <button onclick="openCartelas(0,true)" class="w-full py-2 bg-purple-800 border border-purple-600 rounded-xl text-xs font-bold text-amber-200">🎮 ነፃ የሙከራ ጨዋታ (Demo)</button>
-    </div>
-    <div class="bg-gradient-to-r from-pink-700 to-indigo-800 rounded-2xl p-3.5 flex items-center justify-between">
-      <div><h3 class="font-black text-base">🎡 የስፒን ጨዋታ</h3><p class="text-[11px] text-purple-200">በ <span id="spCostLbl">10</span> ብር እስከ 20 ብር እና 20 ኮይን ያሸንፉ!</p></div>
-      <button onclick="nav('spin')" class="px-4 py-2.5 bg-amber-400 text-purple-950 font-black rounded-xl text-xs">አሁን ዙር</button>
-    </div>
-  </section>
-
-  <!-- CARTELA 1-500 -->
-  <section id="v-cartela" class="hidden space-y-2.5">
-    <div class="flex justify-between items-center bg-purple-900 p-2.5 rounded-xl text-xs">
-      <span>ካርቴላ ይምረጡ (1-500) | ከፍተኛ: <b id="maxCLbl">2</b></span>
-      <button onclick="nav('play')" class="px-2.5 py-1 bg-purple-800 rounded">ተመለስ</button>
-    </div>
-    <div class="flex justify-between items-center bg-purple-950 p-2.5 rounded-xl border border-amber-500/40 text-xs">
-      <span id="selListLbl" class="text-amber-300 font-bold">የተመረጠ: 0</span>
-      <button onclick="beginGame()" id="goBtn" disabled class="px-4 py-1.5 bg-emerald-500 disabled:bg-gray-600 text-purple-950 font-black rounded-lg">ጨዋታ ጀምር ➔</button>
-    </div>
-    <div id="cGrid" class="grid grid-cols-5 gap-1.5 max-h-[58vh] overflow-y-auto bg-purple-950 p-2 rounded-xl text-center text-xs"></div>
-  </section>
-
-  <!-- LIVE GAME -->
-  <section id="v-game" class="hidden space-y-2">
-    <div class="grid grid-cols-5 gap-1 text-center text-[10px] bg-white text-purple-950 p-1.5 rounded-xl font-black">
-      <div><span class="block text-[8px] text-gray-500">ID</span><span id="gId">#101</span></div>
-      <div><span class="block text-[8px] text-gray-500">ደራሽ</span><span id="gPot" class="text-emerald-700">40 ብር</span></div>
-      <div><span class="block text-[8px] text-gray-500">ተጫዋች</span><span id="gPly">5</span></div>
-      <div><span class="block text-[8px] text-gray-500">መደብ</span><span id="gStk">10</span></div>
-      <div><span class="block text-[8px] text-gray-500">ጥሪ</span><span id="gCnt" class="text-orange-600">0/75</span></div>
-    </div>
-    <div id="cardTabs" class="hidden flex gap-2 justify-center"></div>
-    <div class="grid grid-cols-12 gap-2">
-      <div class="col-span-5 bg-purple-950 p-1.5 rounded-xl border border-purple-700">
-        <div class="grid grid-cols-5 text-center font-black text-[9px] text-amber-400 mb-1"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-        <div id="m75" class="grid grid-cols-5 gap-0.5 text-center text-[8px]"></div>
+  <!-- Winner Modal -->
+  <div id="winMod" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
+    <div class="bg-purple-900 border-2 border-amber-400 rounded-2xl max-w-xs w-full p-5 text-center space-y-2">
+      <div class="text-4xl">🏆</div>
+      <h2 class="text-xl font-black text-amber-400">ቢንጎ! (BINGO!)</h2>
+      <div class="bg-purple-950 p-3 rounded-xl text-left text-xs space-y-1.5">
+        <div class="flex justify-between"><span>አሸናፊ፡</span><b id="wName"></b></div>
+        <div class="flex justify-between"><span>ካርቴላ፡</span><b id="wCard" class="text-amber-300"></b></div>
+        <div class="flex justify-between"><span>ደራሽ ብር፡</span><b id="wPrize" class="text-emerald-400"></b></div>
+        <div class="flex justify-between"><span>ቦነስ፡</span><b id="wBon" class="text-pink-400"></b></div>
       </div>
-      <div class="col-span-7 space-y-2">
-        <div class="bg-purple-900 p-2 rounded-xl flex items-center justify-between">
-          <div><span class="text-[9px] text-purple-300 block">ሰዓት</span><b id="gTime" class="text-base text-amber-300">30s</b></div>
-          <div id="gBall" class="w-11 h-11 rounded-full ball flex items-center justify-center font-black text-xs border-2 border-white">--</div>
+      <button onclick="closeWin()" class="w-full py-2.5 bg-amber-500 text-purple-950 font-black rounded-xl text-sm">ተመለስ</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-purple-950 border-b border-purple-800 px-3 py-2 flex items-center justify-between sticky top-0 z-30">
+    <div>
+      <h1 id="appTitle" class="font-black text-sm">Addis Bingo</h1>
+      <span id="tgUser" class="text-[10px] text-amber-300">ተጫዋች</span>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs">
+      <div class="bg-purple-900 px-2 py-1 rounded-lg">
+        <span class="text-[9px] text-purple-300 block">ዋና ሂሳብ</span>
+        <b id="balMain" class="text-emerald-400">10.00 ብር</b>
+      </div>
+      <div class="bg-purple-900 px-2 py-1 rounded-lg">
+        <span class="text-[9px] text-purple-300 block">ቦነስ/ኮይን</span>
+        <b class="text-amber-300"><span id="balBon">0</span> | <span id="balCoin">0</span>🪙</b>
+      </div>
+      <button onclick="toggleSnd()" id="sndBtn" class="p-1.5 bg-purple-800 rounded-lg">🔊</button>
+      <button onclick="openAdm()" class="p-1.5 bg-purple-800 rounded-lg">⚙️</button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-3 max-w-md mx-auto w-full space-y-3">
+    <!-- LOBBY -->
+    <section id="v-play" class="space-y-3">
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button onclick="dailyGift()" class="bg-emerald-600 p-2.5 rounded-xl font-bold text-left">🎁 የዕለት ስጦታ (ነፃ ኮይን)</button>
+        <button onclick="openCartelas(10,false)" class="bg-indigo-600 p-2.5 rounded-xl font-bold text-left">🔐 የግል ክፍል (Private)</button>
+      </div>
+      <div class="bg-purple-900/80 border border-purple-700 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-sm text-amber-300">🎱 የቢንጎ መደብ ይምረጡ</h2>
+          <button onclick="nav('guide')" class="text-xs bg-purple-800 px-2 py-1 rounded">📖 መመሪያ</button>
         </div>
-        <div class="bg-white text-purple-950 rounded-xl p-2 border-2 border-amber-400">
-          <div class="grid grid-cols-5 text-center font-black text-[10px] mb-1">
-            <span class="bg-blue-600 text-white rounded mx-0.5">B</span><span class="bg-red-600 text-white rounded mx-0.5">I</span>
-            <span class="bg-emerald-600 text-white rounded mx-0.5">N</span><span class="bg-amber-500 text-white rounded mx-0.5">G</span>
-            <span class="bg-purple-600 text-white rounded mx-0.5">O</span>
+        <div id="stakesBox" class="grid grid-cols-2 gap-2"></div>
+        <button onclick="openCartelas(0,true)" class="w-full py-2 bg-purple-800 border border-purple-600 rounded-xl text-xs font-bold text-amber-200">🎮 ነፃ የሙከራ ጨዋታ (Demo)</button>
+      </div>
+      <div class="bg-gradient-to-r from-pink-700 to-indigo-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base">🎡 የስፒን ጨዋታ</h3>
+          <p class="text-[11px] text-purple-200">በ <span id="spCostLbl">10</span> ብር እስከ 20 ብር እና 20 ኮይን ያሸንፉ!</p>
+        </div>
+        <button onclick="nav('spin')" class="px-4 py-2.5 bg-amber-400 text-purple-950 font-black rounded-xl text-xs">አሁን ዙር</button>
+      </div>
+    </section>
+
+    <!-- CARTELA 1-500 -->
+    <section id="v-cartela" class="hidden space-y-2.5">
+      <div class="flex justify-between items-center bg-purple-900 p-2.5 rounded-xl text-xs">
+        <span>ካርቴላ ይምረጡ (1-500) | ከፍተኛ: <b id="maxCLbl">2</b></span>
+        <button onclick="nav('play')" class="px-2.5 py-1 bg-purple-800 rounded">ተመለስ</button>
+      </div>
+      <div class="flex justify-between items-center bg-purple-950 p-2.5 rounded-xl border border-amber-500/40 text-xs">
+        <span id="selListLbl" class="text-amber-300 font-bold">የተመረጠ: 0</span>
+        <button onclick="beginGame()" id="goBtn" disabled class="px-4 py-1.5 bg-emerald-500 disabled:bg-gray-600 text-purple-950 font-black rounded-lg">ጨዋታ ጀምር ➔</button>
+      </div>
+      <div id="cGrid" class="grid grid-cols-5 gap-1.5 max-h-[58vh] overflow-y-auto bg-purple-950 p-2 rounded-xl text-center text-xs"></div>
+    </section>
+
+    <!-- LIVE GAME -->
+    <section id="v-game" class="hidden space-y-2">
+      <div class="grid grid-cols-5 gap-1 text-center text-[10px] bg-white text-purple-950 p-1.5 rounded-xl font-black">
+        <div><span class="block text-[8px] text-gray-500">ID</span><span id="gId">#101</span></div>
+        <div><span class="block text-[8px] text-gray-500">ደራሽ</span><span id="gPot" class="text-emerald-700">40 ብር</span></div>
+        <div><span class="block text-[8px] text-gray-500">ተጫዋች</span><span id="gPly">5</span></div>
+        <div><span class="block text-[8px] text-gray-500">መደብ</span><span id="gStk">10</span></div>
+        <div><span class="block text-[8px] text-gray-500">ጥሪ</span><span id="gCnt" class="text-orange-600">0/75</span></div>
+      </div>
+      <div id="cardTabs" class="hidden flex gap-2 justify-center"></div>
+      <div class="grid grid-cols-12 gap-2">
+        <div class="col-span-5 bg-purple-950 p-1.5 rounded-xl border border-purple-700">
+          <div class="grid grid-cols-5 text-center font-black text-[9px] text-amber-400 mb-1"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+          <div id="m75" class="grid grid-cols-5 gap-0.5 text-center text-[8px]"></div>
+        </div>
+        <div class="col-span-7 space-y-2">
+          <div class="bg-purple-900 p-2 rounded-xl flex items-center justify-between">
+            <div><span class="text-[9px] text-purple-300 block">ሰዓት</span><b id="gTime" class="text-base text-amber-300">20s</b></div>
+            <div id="gBall" class="w-11 h-11 rounded-full ball flex items-center justify-center font-black text-xs border-2 border-white">--</div>
           </div>
-          <div id="p5x5" class="grid grid-cols-5 gap-1 text-center font-bold text-xs"></div>
-          <div class="mt-1 text-center text-[10px] font-bold bg-purple-100 rounded py-0.5">Board: <span id="bNum" class="text-orange-600">#0</span></div>
+          <div class="bg-white text-purple-950 rounded-xl p-2 border-2 border-amber-400">
+            <div class="grid grid-cols-5 text-center font-black text-[10px] mb-1">
+              <span class="bg-blue-600 text-white rounded mx-0.5">B</span>
+              <span class="bg-red-600 text-white rounded mx-0.5">I</span>
+              <span class="bg-emerald-600 text-white rounded mx-0.5">N</span>
+              <span class="bg-amber-500 text-white rounded mx-0.5">G</span>
+              <span class="bg-purple-600 text-white rounded mx-0.5">O</span>
+            </div>
+            <div id="p5x5" class="grid grid-cols-5 gap-1 text-center font-bold text-xs"></div>
+            <div class="mt-1 text-center text-[10px] font-bold bg-purple-100 rounded py-0.5">Board: <span id="bNum" class="text-orange-600">#0</span></div>
+          </div>
         </div>
       </div>
-    </div>
-    <button onclick="verifyBingo()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 font-black text-base rounded-xl shadow-lg">🎉 BINGO!</button>
-    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-      <button onclick="drawCard()" class="py-2 bg-blue-600 rounded-xl">🔄 Refresh</button>
-      <button onclick="quitGame()" class="py-2 bg-red-600 rounded-xl">🚪 Leave</button>
-    </div>
-  </section>
+      <button onclick="verifyBingo()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 font-black text-base rounded-xl shadow-lg">🎉 BINGO!</button>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="drawCard()" class="py-2 bg-blue-600 rounded-xl">🔄 Refresh</button>
+        <button onclick="quitGame()" class="py-2 bg-red-600 rounded-xl">🚪 Leave</button>
+      </div>
+    </section>
 
-  <!-- SPIN -->
-  <section id="v-spin" class="hidden bg-purple-900/80 border border-purple-700 rounded-2xl p-4 text-center space-y-3">
-    <div class="flex justify-between items-center"><h2 class="font-black text-amber-300">🎡 የስፒን ጨዋታ</h2><button onclick="nav('play')" class="text-xs bg-purple-800 px-2.5 py-1 rounded">ተመለስ</button></div>
-    <div id="wheelBox" class="w-48 h-48 mx-auto rounded-full border-4 border-amber-400 bg-purple-950 flex items-center justify-center font-black text-lg text-amber-300 transition-transform duration-1000">🎡 SPIN</div>
-    <button onclick="doSpin()" class="w-full py-3 bg-amber-400 text-purple-950 font-black rounded-xl text-sm">መንኮራኩሩን አዙር (<span id="spBtnC">10</span> ብር)</button>
-    <div id="spMsg" class="text-xs font-bold text-emerald-300 min-h-[20px]"></div>
-  </section>
+    <!-- SPIN -->
+    <section id="v-spin" class="hidden bg-purple-900/80 border border-purple-700 rounded-2xl p-4 text-center space-y-3">
+      <div class="flex justify-between items-center"><h2 class="font-black text-amber-300">🎡 የስፒን ጨዋታ</h2><button onclick="nav('play')" class="text-xs bg-purple-800 px-2.5 py-1 rounded">ተመለስ</button></div>
+      <div id="wheelBox" class="w-48 h-48 mx-auto rounded-full border-4 border-amber-400 bg-purple-950 flex items-center justify-center font-black text-lg text-amber-300 transition-transform duration-1000">🎡 SPIN</div>
+      <button onclick="doSpin()" class="w-full py-3 bg-amber-400 text-purple-950 font-black rounded-xl text-sm">መንኮራኩሩን አዙር (<span id="spBtnC">10</span> ብር)</button>
+      <div id="spMsg" class="text-xs font-bold text-emerald-300 min-h-[20px]"></div>
+    </section>
 
-  <!-- WALLET -->
-  <section id="v-wallet" class="hidden space-y-3 text-xs">
-    <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 flex justify-between items-center">
-      <div><span class="text-purple-300 block">1 ኮይን = <b id="cRateLbl">50</b> ብር</span><b class="text-amber-300">ኮይን ወደ ብር ቀይር</b></div>
-      <button onclick="swapCoins()" class="px-3 py-2 bg-amber-500 text-purple-950 font-black rounded-xl">🔄 ቀይር</button>
-    </div>
-    <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 space-y-2">
-      <h3 class="font-bold text-emerald-400">➕ ብር መሙያ (Telebirr: <span id="tbNumLbl">0918250848</span>)</h3>
-      <input id="inDepAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50 ብር)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
-      <input id="inDepRef" type="text" placeholder="Transaction ID ያስገቡ" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
-      <button onclick="addDeposit()" class="w-full py-2 bg-emerald-500 text-purple-950 font-black rounded-xl">✅ ሂሳብ ሙላ</button>
-    </div>
-    <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 space-y-2">
-      <h3 class="font-bold text-amber-400">➖ ብር ማውጫ (ቢያንስ 10 ብር)</h3>
-      <input id="inWithPh" type="text" placeholder="የእርስዎ ቴሌብር ስልክ (09...)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
-      <input id="inWithAmt" type="number" placeholder="ወጪ የሚደረግ ብር" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
+    <!-- WALLET -->
+    <section id="v-wallet" class="hidden space-y-3 text-xs">
+      <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 flex justify-between items-center">
+        <div><span class="text-purple-300 block">1 ኮይን = <b id="cRateLbl">50</b> ብር</span><b class="text-amber-300">ኮይን ወደ ብር ቀይር</b></div>
+        <button onclick="swapCoins()" class="px-3 py-2 bg-amber-500 text-purple-950 font-black rounded-xl">🔄 ቀይር</button>
+      </div>
+      <div class="bg-purple-900 p-3.5 rounded-2xl border border-purple-700 space-y-2">
+        <h3 class="font-bold text-emerald-400">➕ ብር መሙያ (Telebirr: <span id="tbNumLbl">0918250848</span>)</h3>
+        <input id="inDepAmt" type="number" placeholder="የብር መጠን (ቢያንስ 50 ብር)" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
+        <input id="inDepRef" type="text" placeholder="Transaction ID ያስገቡ" class="w-full p-2 rounded-lg bg-purple-950 border border-purple-700">
+        <button onclick="addDeposit()" class="w-full py-2 bg-emerald-500 text-purple-950 font-black rounded-xl">✅ ሂሳብ ሙላ</button>
+      </div>
